@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>三角洲行动 - M7 6.8×51mm子弹价格追踪</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --accent: #e74c3c;
+            --light: #ecf0f1;
+            --dark: #2c3e50;
+            --success: #2ecc71;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 2rem 0;
+            text-align: center;
+            border-radius: 0 0 10px 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            transition: transform 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .card-title {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            color: var(--primary);
+            border-bottom: 2px solid var(--light);
+            padding-bottom: 0.5rem;
+        }
+        
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .stat-card {
+            background: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        }
+        
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--secondary);
+            margin: 0.5rem 0;
+        }
+        
+        .stat-label {
+            color: var(--dark);
+            font-size: 1rem;
+        }
+        
+        .trend-up {
+            color: var(--accent);
+        }
+        
+        .trend-down {
+            color: var(--success);
+        }
+        
+        .update-form {
+            background: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--dark);
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+        
+        button {
+            background: var(--secondary);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: background 0.3s ease;
+            margin-right: 10px;
+            margin-bottom: 10px;
+        }
+        
+        button:hover {
+            background: var(--primary);
+        }
+        
+        .btn-danger {
+            background: var(--accent);
+        }
+        
+        .btn-danger:hover {
+            background: #c0392b;
+        }
+        
+        .price-history {
+            margin-top: 2rem;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+        
+        th, td {
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        th {
+            background-color: var(--light);
+            color: var(--dark);
+            font-weight: 600;
+        }
+        
+        tr:hover {
+            background-color: #f9f9f9;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 3rem;
+            padding: 1.5rem;
+            color: var(--dark);
+            border-top: 1px solid #ddd;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 2rem;
+            color: #7f8c8d;
+        }
+        
+        .empty-state p {
+            margin-bottom: 1rem;
+        }
+        
+        @media (max-width: 768px) {
+            .stats-container {
+                grid-template-columns: 1fr;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>三角洲行动 - M7子弹价格追踪</h1>
+            <p class="subtitle">实时监控6.8×51mm五级弹交易行最低价格波动</p>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="stats-container">
+            <div class="stat-card">
+                <div class="stat-label">当前最低价格</div>
+                <div class="stat-value" id="current-price">--</div>
+                <div class="stat-label">哈夫币/发</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">24小时变化</div>
+                <div class="stat-value" id="daily-change">--</div>
+                <div class="stat-label">与昨日对比</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">7日平均价格</div>
+                <div class="stat-value" id="weekly-avg">--</div>
+                <div class="stat-label">哈夫币/发</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">价格趋势</div>
+                <div class="stat-value" id="price-trend">--</div>
+                <div class="stat-label">近期走势</div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2 class="card-title">价格趋势图表</h2>
+            <div id="chart-container">
+                <canvas id="priceChart"></canvas>
+            </div>
+            <div id="empty-chart" class="empty-state" style="display: none;">
+                <p>暂无价格数据</p>
+                <p>请添加第一条价格记录以显示图表</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2 class="card-title">更新价格数据</h2>
+            <div class="update-form">
+                <div class="form-group">
+                    <label for="price-input">当前最低价格 (哈夫币)</label>
+                    <input type="number" id="price-input" placeholder="输入当前最低价格">
+                </div>
+                <div class="form-group">
+                    <label for="time-input">记录时间</label>
+                    <input type="datetime-local" id="time-input">
+                </div>
+                <div class="form-group">
+                    <label for="notes-input">备注 (可选)</label>
+                    <input type="text" id="notes-input" placeholder="添加任何备注信息">
+                </div>
+                <button id="update-btn">更新价格数据</button>
+                <button id="clear-all-btn" class="btn-danger">清空所有数据</button>
+                <button id="export-btn">导出数据</button>
+            </div>
+        </div>
+
+        <div class="card price-history">
+            <h2 class="card-title">价格历史记录</h2>
+            <div id="empty-table" class="empty-state">
+                <p>暂无价格记录</p>
+                <p>请添加第一条价格记录</p>
+            </div>
+            <table id="price-table" style="display: none;">
+                <thead>
+                    <tr>
+                        <th>日期时间</th>
+                        <th>最低价格</th>
+                        <th>备注</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody id="price-table-body">
+                    <!-- 价格记录将动态添加到这里 -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <footer>
+        <div class="container">
+            <p>三角洲行动 M7 6.8×51mm子弹价格追踪网站 &copy; 2023</p>
+            <p>数据更新频率：每小时（人工更新） | 最后更新: <span id="last-updated">--</span></p>
+        </div>
+    </footer>
+
+    <script>
+        // 初始化空的价格数据
+        let priceData = [];
+
+        // 从本地存储加载数据
+        function loadData() {
+            const savedData = localStorage.getItem('m7AmmoPriceData');
+            if (savedData) {
+                priceData = JSON.parse(savedData);
+            }
+            updateDisplay();
+        }
+
+        // 保存数据到本地存储
+        function saveData() {
+            localStorage.setItem('m7AmmoPriceData', JSON.stringify(priceData));
+        }
+
+        // 更新显示
+        function updateDisplay() {
+            updateStats();
+            updateChart();
+            updateTable();
+            updateLastUpdated();
+        }
+
+        // 更新统计信息
+        function updateStats() {
+            if (priceData.length === 0) {
+                document.getElementById('current-price').textContent = '--';
+                document.getElementById('daily-change').textContent = '--';
+                document.getElementById('weekly-avg').textContent = '--';
+                document.getElementById('price-trend').textContent = '--';
+                return;
+            }
+            
+            // 当前价格
+            const currentPrice = priceData[priceData.length - 1].price;
+            document.getElementById('current-price').textContent = currentPrice.toLocaleString();
+            
+            // 24小时变化
+            if (priceData.length >= 2) {
+                const prevPrice = priceData[priceData.length - 2].price;
+                const change = currentPrice - prevPrice;
+                const changePercent = ((change / prevPrice) * 100).toFixed(2);
+                
+                const changeElement = document.getElementById('daily-change');
+                changeElement.textContent = `${change >= 0 ? '+' : ''}${change.toLocaleString()} (${changePercent}%)`;
+                changeElement.className = `stat-value ${change >= 0 ? 'trend-up' : 'trend-down'}`;
+            } else {
+                document.getElementById('daily-change').textContent = '--';
+            }
+            
+            // 7日平均价格（这里简化处理，使用所有数据的平均值）
+            const total = priceData.reduce((sum, item) => sum + item.price, 0);
+            const average = Math.round(total / priceData.length);
+            document.getElementById('weekly-avg').textContent = average.toLocaleString();
+            
+            // 价格趋势
+            if (priceData.length >= 3) {
+                const recentTrend = currentPrice - priceData[priceData.length - 3].price;
+                const trendElement = document.getElementById('price-trend');
+                trendElement.textContent = recentTrend >= 0 ? '上涨' : '下跌';
+                trendElement.className = `stat-value ${recentTrend >= 0 ? 'trend-up' : 'trend-down'}`;
+            } else {
+                document.getElementById('price-trend').textContent = '--';
+            }
+        }
+
+        // 更新图表
+        function updateChart() {
+            const chartContainer = document.getElementById('chart-container');
+            const emptyChart = document.getElementById('empty-chart');
+            
+            if (priceData.length === 0) {
+                chartContainer.style.display = 'none';
+                emptyChart.style.display = 'block';
+                return;
+            }
+            
+            chartContainer.style.display = 'block';
+            emptyChart.style.display = 'none';
+            
+            const ctx = document.getElementById('priceChart').getContext('2d');
+            
+            // 如果已有图表实例，先销毁
+            if (window.priceChartInstance) {
+                window.priceChartInstance.destroy();
+            }
+            
+            const labels = priceData.map(item => {
+                const date = new Date(item.date);
+                return `${date.getMonth()+1}/${date.getDate()} ${date.getHours()}:00`;
+            });
+            
+            const data = priceData.map(item => item.price);
+            
+            window.priceChartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'M7 6.8×51mm子弹价格 (哈夫币)',
+                        data: data,
+                        borderColor: '#3498db',
+                        backgroundColor: 'rgba(52, 152, 219, 0.1)',
+                        borderWidth: 2,
+                        fill: true,
+                        tension: 0.3
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'M7子弹价格趋势'
+                        },
+                        tooltip: {
+                            mode: 'index',
+                            intersect: false
+                        }
+                    },
+                    scales: {
+                        x: {
+                            display: true,
+                            title: {
+                                display: true,
+                                text: '时间'
+                            }
+                        },
+                        y: {
+                            display: true,
+                            title: {
+                                display: true,
+                                text: '价格 (哈夫币)'
+                            },
+                            suggestedMin: Math.min(...data) - 100,
+                            suggestedMax: Math.max(...data) + 100
+                        }
+                    }
+                }
+            });
+        }
+
+        // 更新表格
+        function updateTable() {
+            const table = document.getElementById('price-table');
+            const tableBody = document.getElementById('price-table-body');
+            const emptyTable = document.getElementById('empty-table');
+            
+            if (priceData.length === 0) {
+                table.style.display = 'none';
+                emptyTable.style.display = 'block';
+                return;
+            }
+            
+            table.style.display = 'table';
+            emptyTable.style.display = 'none';
+            tableBody.innerHTML = '';
+            
+            // 按日期倒序排列，最新的在前面
+            const sortedData = [...priceData].sort((a, b) => new Date(b.date) - new Date(a.date));
+            
+            sortedData.forEach((item, index) => {
+                const row = document.createElement('tr');
+                
+                const date = new Date(item.date);
+                const formattedDate = `${date.getFullYear()}-${(date.getMonth()+1).toString().padStart(2, '0')}-${date.getDate().toString().padStart(2, '0')} ${date.getHours().toString().padStart(2, '0')}:${date.getMinutes().toString().padStart(2, '0')}`;
+                
+                row.innerHTML = `
+                    <td>${formattedDate}</td>
+                    <td>${item.price.toLocaleString()} 哈夫币</td>
+                    <td>${item.notes || '-'}</td>
+                    <td><button class="delete-btn" data-index="${sortedData.length - 1 - index}">删除</button></td>
+                `;
+                
+                tableBody.appendChild(row);
+            });
+            
+            // 添加删除按钮事件监听
+            document.querySelectorAll('.delete-btn').forEach(button => {
+                button.addEventListener('click', function() {
+                    const index = parseInt(this.getAttribute('data-index'));
+                    deletePriceRecord(index);
+                });
+            });
+        }
+
+        // 更新最后更新时间
+        function updateLastUpdated() {
+            if (priceData.length > 0) {
+                const lastDate = new Date(priceData[priceData.length - 1].date);
+                document.getElementById('last-updated').textContent = lastDate.toLocaleString();
+            } else {
+                document.getElementById('last-updated').textContent = '--';
+            }
+        }
+
+        // 添加价格记录
+        function addPriceRecord(price, date, notes) {
+            priceData.push({
+                date: date,
+                price: parseInt(price),
+                notes: notes
+            });
+            
+            saveData();
+            updateDisplay();
+        }
+
+        // 删除价格记录
+        function deletePriceRecord(index) {
+            if (confirm('确定要删除这条价格记录吗？')) {
+                priceData.splice(index, 1);
+                saveData();
+                updateDisplay();
+            }
+        }
+
+        // 清空所有数据
+        function clearAllData() {
+            if (confirm('确定要清空所有价格数据吗？此操作不可撤销！')) {
+                priceData = [];
+                saveData();
+                updateDisplay();
+            }
+        }
+
+        // 导出数据
+        function exportData() {
+            if (priceData.length === 0) {
+                alert('没有数据可导出');
+                return;
+            }
+            
+            const csvContent = "data:text/csv;charset=utf-8," 
+                + "日期时间,价格,备注\n"
+                + priceData.map(item => {
+                    const date = new Date(item.date);
+                    const formattedDate = `${date.getFullYear()}-${(date.getMonth()+1).toString().padStart(2, '0')}-${date.getDate().toString().padStart(2, '0')} ${date.getHours().toString().padStart(2, '0')}:${date.getMinutes().toString().padStart(2, '0')}`;
+                    return `${formattedDate},${item.price},"${item.notes || ''}"`;
+                }).join("\n");
+            
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", "m7子弹价格数据.csv");
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            // 设置默认时间为当前时间
+            const now = new Date();
+            now.setMinutes(0, 0, 0); // 整点时间
+            document.getElementById('time-input').value = now.toISOString().slice(0, 16);
+            
+            // 加载数据
+            loadData();
+            
+            // 添加事件监听
+            document.getElementById('update-btn').addEventListener('click', function() {
+                const priceInput = document.getElementById('price-input');
+                const timeInput = document.getElementById('time-input');
+                const notesInput = document.getElementById('notes-input');
+                
+                const price = priceInput.value;
+                const time = timeInput.value;
+                const notes = notesInput.value;
+                
+                if (!price) {
+                    alert('请输入价格');
+                    return;
+                }
+                
+                if (!time) {
+                    alert('请选择时间');
+                    return;
+                }
+                
+                addPriceRecord(price, time, notes);
+                
+                // 清空输入框
+                priceInput.value = '';
+                notesInput.value = '';
+                
+                // 更新时间输入为当前时间
+                const newNow = new Date();
+                newNow.setMinutes(0, 0, 0);
+                timeInput.value = newNow.toISOString().slice(0, 16);
+                
+                // 滚动到顶部查看更新
+                window.scrollTo(0, 0);
+            });
+            
+            // 清空所有数据按钮
+            document.getElementById('clear-all-btn').addEventListener('click', clearAllData);
+            
+            // 导出数据按钮
+            document.getElementById('export-btn').addEventListener('click', exportData);
+        });
+    </script>
+</body>
+</html>
